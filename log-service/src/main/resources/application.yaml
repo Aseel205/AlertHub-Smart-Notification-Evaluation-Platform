@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: log-service
+
+  data:
+    mongodb:
+      uri: mongodb+srv://alerthub_cluster:Aseel%40123@alerthubcluster.yenrm0i.mongodb.net/alerthub_logs?retryWrites=true&w=majority
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    consumer:
+      group-id: log-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+kafka:
+  topics:
+    logs: alerthub.logs
+
+server:
+  port: 8088

@@ -1,0 +1,12 @@
+| Service            | Port     |
+| ------------------ | -------- |
+| User Service       | 8081     |
+| Security Service   | 8082     |
+| Loader Service     | 8083     |
+| Metric Service     | 8084     |
+| Action / Scheduler | 8085     |
+| Processor Service  | 8086     |
+| Evaluation Service | 8087     |
+| **Logger Service** | **8088** |
+| **Email Service**  | **8089** |
+| **SMS Service**    | **8090** |

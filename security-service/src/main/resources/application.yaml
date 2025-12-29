@@ -1,0 +1,28 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/security_db
+    username: root
+    password: Aseel@123
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  security:
+    user:
+      name: temp
+      password: temp
+
+jwt:
+  secret: THIS_IS_A_VERY_LONG_SECRET_KEY_FOR_JWT_SIGNING_123456
+  expiration-ms: 3600000
+
+logging:
+  level:
+    org.springframework.security: DEBUG

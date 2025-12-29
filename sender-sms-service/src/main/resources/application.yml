@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: sender-sms-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    listener:
+      missing-topics-fatal: false
+
+    # =========================
+    # 🔹 KAFKA CONSUMER
+    # (Consumes NotificationEvent)
+    # =========================
+    consumer:
+      group-id: sms-service
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.alerthub.messageservice.dto"
+        spring.json.value.default.type: com.alerthub.messageservice.dto.NotificationEvent
+        reconnect.backoff.ms: 5000
+        retry.backoff.ms: 5000
+
+    # =========================
+    # 🔹 KAFKA PRODUCER
+    # (Produces log messages)
+    # =========================
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+kafka:
+  topics:
+    notifications: notifications-queue
+    logs: alerthub.logs
+
+server:
+  port: 8090
+
+logging:
+  level:
+    org.apache.kafka: WARN
+
+# ✅ Twilio configuration
+twilio:
+  account-sid: AC7c5e890e2ec85f71298f5c4da74dc47a
+  auth-token: 036b29b250ef8107a2e7ffc0cc79a493
+  from-number: +18166129788
