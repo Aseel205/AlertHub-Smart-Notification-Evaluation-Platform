@@ -168,19 +168,47 @@ Each microservice includes:
 
 ---
 
-## 🚀 Deployment (Coming Next)
+## 🐳 Docker & ☸️ Kubernetes Deployment
 
-Deployment will be done using:
-- Docker
-- Docker Hub
-- Minikube (Kubernetes)
+This project is fully **containerized** and **deployed on Kubernetes (Minikube)**.
 
-Steps include:
-- Docker image creation
-- Kubernetes deployments & services
-- Ingress (if needed)
+### Docker
+- Each microservice is packaged as a **Docker image**
+- A unified Dockerfile pattern is used across services
+- Images are published to Docker Hub
 
-> ⚠️ **Deployment section intentionally left for future completion**
+🔗 **Docker Hub:**  
+https://hub.docker.com/u/aseel205
+
+Example images:
+- `aseel205/alerthub-user-service`
+- `aseel205/alerthub-security-service`
+- `aseel205/alerthub-metric-service`
+- `aseel205/alerthub-action-service`
+- `aseel205/alerthub-processor-service`
+- `aseel205/alerthub-evaluation-service`
+- `aseel205/alerthub-sender-email-service`
+- `aseel205/alerthub-sender-sms-service`
+- `aseel205/alerthub-logger-service`
+
+---
+
+### Kubernetes (Minikube)
+
+- All services are deployed into a dedicated **namespace (`alerthub`)**
+- Each microservice runs in its own **Pod**
+- Internal communication uses **ClusterIP services**
+- External access is provided via **NodePort services**
+- Kafka, Zookeeper, and MySQL run inside the cluster
+- Database initialization is handled via **ConfigMaps**
+- Environment-specific configuration is handled using **Spring profiles (`docker`)**
+
+Kubernetes resources used:
+- Deployments
+- Services (ClusterIP / NodePort)
+- ConfigMaps
+- Namespace isolation
+
 
 ---
 
