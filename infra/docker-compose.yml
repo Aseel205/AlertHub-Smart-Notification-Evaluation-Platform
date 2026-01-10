@@ -1,0 +1,219 @@
+services:
+
+  # =========================
+  # DATABASE
+  # =========================
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Aseel@123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - alerthub-net
+
+  # =========================
+  # ZOOKEEPER
+  # =========================
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # KAFKA
+  # =========================
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # USER SERVICE
+  # =========================
+  user-service:
+    image: aseel205/alerthub-user-service:1.0
+    build: ../user-service
+    container_name: user-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+    ports:
+      - "8081:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # SECURITY SERVICE
+  # =========================
+  security-service:
+    image: aseel205/alerthub-security-service:1.0
+    build: ../security-service
+    container_name: security-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+    ports:
+      - "8082:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # LOADER SERVICE
+  # =========================
+  loader-service:
+    image: aseel205/alerthub-loader-service:1.0
+    build: ../loader-service
+    container_name: loader-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+    ports:
+      - "8083:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # METRIC SERVICE
+  # =========================
+  metric-service:
+    image: aseel205/alerthub-metric-service:1.0
+    build: ../metric-service
+    container_name: metric-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+      - kafka
+    ports:
+      - "8084:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # ACTION SERVICE
+  # =========================
+  action-service:
+    image: aseel205/alerthub-action-service:1.0
+    build: ../action-service
+    container_name: action-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+      - kafka
+    ports:
+      - "8085:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # PROCESSOR SERVICE
+  # =========================
+  processor-service:
+    image: aseel205/alerthub-processor-service:1.0
+    build: ../processor-service
+    container_name: processor-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+      - kafka
+    ports:
+      - "8086:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # EVALUATION SERVICE
+  # =========================
+  evaluation-service:
+    image: aseel205/alerthub-evaluation-service:1.0
+    build: ../evaluation-service
+    container_name: evaluation-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - mysql
+      - kafka
+    ports:
+      - "8087:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # LOG SERVICE
+  # =========================
+  log-service:
+    image: aseel205/alerthub-log-service:1.0
+    build: ../log-service
+    container_name: log-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8088:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # EMAIL SERVICE
+  # =========================
+  sender-email-service:
+    image: aseel205/alerthub-sender-email-service:1.0
+    build: ../sender-email-service
+    container_name: sender-email-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - kafka
+    ports:
+      - "8089:8080"
+    networks:
+      - alerthub-net
+
+  # =========================
+  # SMS SERVICE
+  # =========================
+  sender-sms-service:
+    image: aseel205/alerthub-sender-sms-service:1.0
+    build: ../sender-sms-service
+    container_name: sender-sms-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - kafka
+    ports:
+      - "8090:8080"
+    networks:
+      - alerthub-net
+
+networks:
+  alerthub-net:
+
+volumes:
+  mysql-data:

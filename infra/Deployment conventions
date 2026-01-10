@@ -1,0 +1,133 @@
+===============================
+AlertHub – Docker Conventions
+===============================
+
+1. General Rules
+----------------
+- Each microservice MUST have its own Dockerfile
+- Docker is used for packaging & running services
+- Docker Compose is used to run all services together
+- No manual docker run commands in production setup
+
+--------------------------------------------------
+
+2. Ports Convention
+-------------------
+- All Spring Boot services run on port 8080 INSIDE the container
+- Host machine ports are mapped as follows:
+
+User Service            → 8081
+Security Service        → 8082
+Loader Service          → 8083
+Metric Service          → 8084
+Action / Scheduler      → 8085
+Processor Service       → 8086
+Evaluation Service      → 8087
+Logger Service          → 8088
+Email Service           → 8089
+SMS Service             → 8090
+
+Example:
+Host 8081 → Container 8080 (User Service)
+
+--------------------------------------------------
+
+3. Docker Image Naming (Docker Hub)
+----------------------------------
+Format:
+<dockerhub-username>/alerthub-<service-name>:<version>
+
+Rules:
+- lowercase only
+- use hyphens (-)
+- no spaces
+- semantic versioning (1.0, 1.1, latest)
+
+Examples:
+aseel/alerthub-user-service:1.0
+aseel/alerthub-security-service:1.0
+aseel/alerthub-metric-service:1.0
+
+--------------------------------------------------
+
+4. Container Naming
+------------------
+- Each running container should have a clear name
+- Used for debugging and logs
+
+Examples:
+container_name: user-service
+container_name: security-service
+
+--------------------------------------------------
+
+5. Docker Compose Service Naming
+--------------------------------
+- Service name is used as DNS hostname
+- Services communicate using service names
+
+Example:
+http://user-service:8080
+http://security-service:8080
+
+RULE:
+- NEVER use localhost between containers
+
+--------------------------------------------------
+
+6. Networking Rules
+------------------
+- One shared Docker network for the whole system
+- Network name: alerthub-net
+- All services must attach to this network
+
+--------------------------------------------------
+
+7. Environment Variables
+------------------------
+- No hardcoded configuration values
+- Use environment variables for:
+  - DB credentials
+  - service URLs
+  - profiles
+
+Example:
+SPRING_PROFILES_ACTIVE=docker
+DB_HOST=mysql
+
+--------------------------------------------------
+
+8. Folder Structure
+------------------
+AlertHub/
+│
+├─ user-service/
+│   └─ Dockerfile
+├─ security-service/
+│   └─ Dockerfile
+├─ loader-service/
+│   └─ Dockerfile
+│
+├─ docker-compose.yml
+├─ .env
+
+--------------------------------------------------
+
+9. Build & Run Flow
+------------------
+1. Build JAR (mvn clean install)
+2. Build Docker images
+3. Run docker-compose up
+
+--------------------------------------------------
+
+10. Communication Rules
+----------------------
+- Browser / Postman → localhost:<host-port>
+- Service → Service → http://<service-name>:8080
+- Service → DB → jdbc:mysql://mysql:3306/<db>
+
+--------------------------------------------------
+
+END OF FILE
+===============================

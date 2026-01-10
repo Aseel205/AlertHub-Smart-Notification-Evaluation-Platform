@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metric-service
+  namespace: alerthub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: metric-service
+  template:
+    metadata:
+      labels:
+        app: metric-service
+    spec:
+      containers:
+        - name: metric-service
+          image: aseel205/alerthub-metric-service:1.0
+          ports:
+            - containerPort: 8083
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://mysql:3306/alerthub
+            - name: SPRING_DATASOURCE_USERNAME
+              value: root
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: Aseel@123
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: metric-service
+  namespace: alerthub
+spec:
+  selector:
+    app: metric-service
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: NodePort
